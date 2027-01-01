@@ -1,0 +1,7 @@
+n=11
+L=42
+prime=144115188075854689
+mode=fast57
+threads=12
+aModP=3660478167887973
+elapsedMs=3058

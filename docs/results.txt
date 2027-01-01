@@ -1,0 +1,52 @@
+OEIS A380592 Exact Computation Results (solver\)
+===============================================
+Hardware: AMD Ryzen 5 2600 (6C/12T, 16 MB L3), OpenJDK 17.0.7 (-Xmx512m, <2 MB active working set)
+Source: solver/src/
+  - A380592Solver.java (Direct All-s Symmetric F_p DFT + H-Stack + flattened T3 + O(1) prune table + fast57/gen62 kernels)
+  - Mod64.java, Mod32.java, Primes.java, Crt.java, CombUtils.java, Checkpoint.java, KnownValues.java
+Checkpoints: data/checkpoints/
+
+Exact Values a(1)..a(12)
+------------------------
+a(1)  = 1                                                   [EXACT OEIS MATCH]
+a(2)  = 3                                                   [EXACT OEIS MATCH]
+a(3)  = 27                                                  [EXACT OEIS MATCH]
+a(4)  = 1083                                                [EXACT OEIS MATCH]
+a(5)  = 296081                                              [EXACT OEIS MATCH]
+a(6)  = 696779523                                           [EXACT OEIS MATCH]
+a(7)  = 16503494334993                                      [EXACT OEIS MATCH]
+a(8)  = 3439079361325736243                                 [EXACT OEIS MATCH]
+a(9)  = 6939097800033895442470737                           [MATCHES METE CLAIM] (25 digits, 83 bits)
+a(10) = 121040215950296718995771508111153                   [MATCHES METE CLAIM] (33 digits, 107 bits)
+a(11) = 16892685077134956432626821285067206614729           [NEW TERM]           (41 digits, 134 bits)
+a(12) = 22118931088839191026886066750466929317175259380715  [NEW TERM]           (50 digits, 164 bits)
+
+Detailed Per-Prime Residues & Runtimes (12 threads, fast57 kernel)
+------------------------------------------------------------------
+n=9  (2 CRT primes @ L=35 + 2 verify primes @ L=35, L=34; total 0.470 s incl. JIT warmup; ~0.048 s/prime):
+  L=35 p=144115188075854311 -> aModP=60999891930723544  (0.202 s, cold JIT)
+  L=35 p=144115188075853681 -> aModP=60999922265011234  (0.048 s)
+  L=35 p=144115188075852281 -> aModP=60999989674539434  (0.049 s) [verify #1 PASSED]
+  L=34 p=144115188075853933 -> aModP=60999910131296158  (0.037 s) [verify #2 PASSED, -9 applied]
+
+n=10 (3 CRT primes @ L=39 + 2 verify primes @ L=39, L=38; ~0.364 s/prime warmed up):
+  L=39 p=144115188075855439 -> aModP=129227656391089083 (0.364 s warmed / 0.853 s cold)
+  L=39 p=144115188075854269 -> aModP=103087043264711300 (0.398 s)
+  L=39 p=144115188075853567 -> aModP=116225713004063206 (0.381 s)
+  L=39 p=144115188075848653 -> aModP=64081213103835143  (0.385 s) [verify #1 PASSED]
+  L=38 p=144115188075853433 -> aModP=84655143950618667  (0.506 s) [verify #2 PASSED, -10 applied]
+
+n=11 (3 CRT primes @ L=43 [171 bits > 3^105] + 2 verify primes @ L=43, L=42; total 20.184 s):
+  L=43 p=144115188075853979 -> aModP=83364824569819025  (4.110 s)
+  L=43 p=144115188075853807 -> aModP=16204493678215440  (3.786 s)
+  L=43 p=144115188075852689 -> aModP=84066674182533684  (3.799 s)
+  L=43 p=144115188075850883 -> aModP=27407736173560191  (5.346 s) [verify #1 PASSED]
+  L=42 p=144115188075854689 -> aModP=3660478167887973   (3.058 s) [verify #2 PASSED, -11 applied]
+
+n=12 (4 CRT primes @ L=47 [228 bits > 3^132 > 3^126] + 2 verify primes @ L=47, L=46; total 276.651 s):
+  L=47 p=144115188075851381 -> aModP=136969996791408835 (42.184 s)
+  L=47 p=144115188075850723 -> aModP=79923419173868940  (42.149 s)
+  L=47 p=144115188075849877 -> aModP=109007597154244881 (45.392 s)
+  L=47 p=144115188075847433 -> aModP=83723108702424693  (61.059 s)
+  L=47 p=144115188075845083 -> aModP=72550114754952053  (46.186 s) [verify #1 PASSED]
+  L=46 p=144115188075855133 -> aModP=115158064215237235 (39.553 s) [verify #2 PASSED, -12 applied]

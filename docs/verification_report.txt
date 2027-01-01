@@ -1,0 +1,70 @@
+OEIS A380592 Independent Verification Report (verify\)
+=====================================================
+
+1. Verified Exact Values (n = 1..12)
+------------------------------------
+a(1)  = 1                                                  [OEIS EXACT]
+a(2)  = 3                                                  [OEIS EXACT]
+a(3)  = 27                                                 [OEIS EXACT]
+a(4)  = 1083                                               [OEIS EXACT]
+a(5)  = 296081                                             [OEIS EXACT]
+a(6)  = 696779523                                          [OEIS EXACT]
+a(7)  = 16503494334993                                     [OEIS EXACT]
+a(8)  = 3439079361325736243                                [OEIS EXACT]
+a(9)  = 6939097800033895442470737                          [VERIFIED; MATCHES METE CLAIM] (25 digits, 83 bits)
+a(10) = 121040215950296718995771508111153                  [VERIFIED; MATCHES METE CLAIM] (33 digits, 107 bits)
+a(11) = 16892685077134956432626821285067206614729          [VERIFIED; NEW TERM]           (41 digits, 134 bits)
+a(12) = 22118931088839191026886066750466929317175259380715 [VERIFIED; NEW TERM]           (50 digits, 164 bits)
+
+2. Mathematical & Source Code Audit
+-----------------------------------
+- design.md: Independently proved & audited Theorems 1-4 (all-s (n-1)-variable DFT, L>=4n-1 zero-aliasing bound, exact +n aliasing formula at L=4n-2, rigorous CRT upper bound 3^{n(n-1)-floor(n/2)}), depth-(n-4) pruning ranges (cXlo/cXhi/cAmax), T3 inv[2]/inv[6] boundary handling, and all 20 primes in Section 5 (audit_design.py: PASS).
+- solver\src\: Audited Mod64.java, Primes.java, Crt.java, CombUtils.java, Checkpoint.java, and A380592Solver.java. Verified worst-case overflow bounds in fast57 (|acc| < 16p < 2^61, |leafSum| < 34p < 2^62.1, |Mod64.mul(leafSum, oneMont)| < 0.766p < p), zero race conditions, exact T3EqRaw/T3 boundary logic, and CRT upper-bound checks.
+
+3. Independent Cross-Checks Executed
+------------------------------------
+(a) Independent Small-n Reference DP (verify\ExactRefDP.java, single-round-robin DP squaring, zero DFT):
+    - Verified exact a(1)..a(8) and per-s a_s(1)..a_s(8) (n=8: 361,058 states, 5.96s), plus exact invariants a_{2(n-1)}(n)=1 and 2^ceil(n/2) | a_s(n) for odd s.
+
+(b) Independent Python CRT & Checkpoint Audit (verify\verify_checkpoints.py):
+    - Audited all 21 raw checkpoint files in data/checkpoints/ (deterministic 64-bit Miller-Rabin primality, L | p-1, distinctness).
+    - Independently reconstructed a(9)..a(12) in Python via CRT and cross-checked alternate CRT subsets swapping in the L=4n-2 prime: ALL MATCH.
+      * n=9:  4 ckpts (3 @ L=35, 1 @ L=34), 2 CRT primes (114b > 3^68 [108b]) + 2 extra verify primes.
+      * n=10: 6 ckpts (4 @ L=39, 2 @ L=38), 3 CRT primes (171b > 3^90 > 3^85) + 3 extra verify checks.
+      * n=11: 5 ckpts (4 @ L=43, 1 @ L=42), 3 CRT primes (171b > 3^105 [167b]) + 2 extra verify primes.
+      * n=12: 6 ckpts (5 @ L=47, 1 @ L=46), 4 CRT primes (228b > 3^132 > 3^126) + 2 extra verify primes.
+
+(c) Clean-Room Independent Verifier (verify\IndependentVerifier.java):
+    - Completely separate codebase using 25-bit primes (p < 2^25) and IEEE-754 double Barrett reduction (zero Mod64 Montgomery code), tested on DIFFERENT torus orders L = 4n-2 (subtracting n) AND L = 4n (zero-alias, never used by solver\):
+      * n=9:  L=34 p=33554159 -> 24709141 == a(9) mod p  (0.182s) [MATCH]
+              L=36 p=33554341 -> 17190802 == a(9) mod p  (0.220s) [MATCH]
+      * n=10: L=38 p=33554267 -> 18353765 == a(10) mod p (0.903s) [MATCH]
+              L=40 p=33554201 -> 23986548 == a(10) mod p (0.996s) [MATCH]
+      * n=11: L=42 p=33554347 -> 20238059 == a(11) mod p (4.998s) [MATCH]
+              L=44 p=33554137 -> 31656489 == a(11) mod p (9.632s) [MATCH]
+      * n=12: L=46 p=33554011 -> 20916586 == a(12) mod p (48.642s) [MATCH]
+              L=48 p=33553969 ->  9612672 == a(12) mod p (73.986s) [MATCH]
+
+(d) Exact Parity Invariant a(n) == b(n) (mod 2) via Single-Round-Robin b(1)..b(12):
+    - Computed exact single-RR equal-score counts b(1)..b(12) at L=2n (verified at L=2n-1 with -n, and matching ExactRefDP for n=1..8):
+      b(9)  = 831625425            (odd) == a(9)  mod 2 = 1 [PASS]
+      b(10) = 1130198318353        (odd) == a(10) mod 2 = 1 [PASS]
+      b(11) = 3242514120174121     (odd) == a(11) mod 2 = 1 [PASS]
+      b(12) = 23045584620188220971 (odd) == a(12) mod 2 = 1 [PASS]
+
+(e) Multivariate Saddle-Point Asymptotic Curve (verify\ref_and_clt.py):
+    - Smooth convergence of a(n) / saddle(n) toward McKay-type O(1) constant ~0.787:
+      n=7:  0.89135795
+      n=8:  0.82212506
+      n=9:  0.79707088
+      n=10: 0.79005887
+      n=11: 0.78761352
+      n=12: 0.78720971
+
+4. Solver Wall-Clock Runtimes (Ryzen 5 2600, 12T, OpenJDK 17.0.7, <2 MB RAM)
+----------------------------------------------------------------------------
+- n=1..8: <0.2 s total
+- n=9:    0.47 s total (4 primes @ L=35,34; ~0.048 s/prime warmed)
+- n=10:   ~2.0 s total (5 primes @ L=39,38; ~0.364 s/prime warmed)
+- n=11:   20.18 s total (5 primes @ L=43,42; ~3.8 s/prime @ L=43, 3.06 s @ L=42)
+- n=12:   276.65 s total (6 primes @ L=47,46; ~42-46 s/prime @ L=47, 39.55 s @ L=46)

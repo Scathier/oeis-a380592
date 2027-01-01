@@ -1,0 +1,17 @@
+# Java build outputs
+*.class
+*.jar
+bin/
+out/
+build/
+
+# Python caches
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Temporary files & OS artifacts
+*.tmp
+.DS_Store
+Thumbs.db
